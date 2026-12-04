@@ -81,7 +81,8 @@
 .sv-cta__text { display: flex; flex-direction: column; gap: 20px; width: 640px; max-width: 100%; }
 .sv-cta__text .t-body-m { color: var(--text-inverse-secondary); max-width: 560px; }
 .sv-cta__actions { display: flex; gap: 12px; flex: none; }
-.sv-btn-ghost { --btn-bg: transparent; --btn-fg: var(--text-inverse); --btn-fill: var(--bg-page); --btn-fg-hover: var(--text-primary); border-color: var(--text-inverse); }
+.sv-btn-ghost { --btn-bg: transparent; --btn-fg: var(--text-inverse); --btn-fill: var(--bg-page); --btn-fg-hover: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-inverse); }
+.ab-btn-ghost:hover, .ins-btn-ghost:hover, .btn--ghost-light:hover, .sv-btn-ghost:hover { box-shadow: inset 0 0 0 1px transparent; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1279px) {

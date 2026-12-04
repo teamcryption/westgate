@@ -177,7 +177,14 @@
   }
   if (mega && megaToggle) {
     const canHover = window.matchMedia('(hover: hover)').matches;
-    megaToggle.addEventListener('click', () => (mega.classList.contains('is-open') ? closeMega() : openMega()));
+    // "Hybrid Flooring" is a link to the catalogue: with a mouse, hover shows the dropdown and a click
+    // goes to products.html; on touch the first tap opens the dropdown and a second tap follows the link
+    megaToggle.addEventListener('click', (e) => {
+      if (canHover && megaToggle.tagName === 'A') { closeMega(); return; }
+      if (megaToggle.tagName === 'A' && mega.classList.contains('is-open')) return;
+      e.preventDefault();
+      mega.classList.contains('is-open') ? closeMega() : openMega();
+    });
     if (canHover) {
       megaToggle.addEventListener('mouseenter', openMega);
       [megaToggle, mega].forEach((el) => {
@@ -368,6 +375,57 @@
   const footerWord = $('[data-footer-word]');
   let footerCur = 0, wordCur = 0;
 
+  // How it works: the dark card pins to the viewport while the four steps light up one by one,
+  // then the page scrolls on. If the card is taller than the screen (small phones) it isn't pinned;
+  // the step nearest the middle of the screen lights up instead.
+  const how = $('.how');
+  const howCard = how && $('.how__card', how);
+  const howSteps = how ? $$('.step', how) : [];
+  let howProg = null, howPinned = false, howIdx = -1;
+  if (how && howSteps.length && !reduce) {
+    howProg = document.createElement('div');
+    howProg.className = 'how__progress';
+    howProg.setAttribute('aria-hidden', 'true');
+    howProg.innerHTML = '<span></span>';
+    howSteps[0].parentNode.after(howProg);
+    how.classList.add('is-stepping');
+  }
+  function layoutHow() {
+    if (!howProg) return;
+    how.style.height = '';
+    how.classList.remove('is-pinned');
+    const natural = howCard.offsetHeight;
+    howPinned = natural <= vh - 32;
+    if (howPinned) {
+      how.classList.add('is-pinned');
+      // one viewport for the card itself + ~60vh of scroll per step
+      how.style.height = `${Math.round(vh + howSteps.length * vh * 0.6)}px`;
+      howSteps.forEach((s) => s.classList.add('is-in'));
+    }
+  }
+  function setHowStep(i, p) {
+    howProg.style.setProperty('--how-p', p.toFixed(4));
+    if (i === howIdx) return;
+    howIdx = i;
+    howSteps.forEach((s, k) => { s.classList.toggle('is-active', k === i); s.classList.toggle('is-done', k < i); });
+  }
+  function tickHow() {
+    if (!howProg) return;
+    const r = how.getBoundingClientRect();
+    if (howPinned) {
+      const span = r.height - vh;
+      const p = clamp(-r.top / span);
+      const n = howSteps.length;
+      setHowStep(Math.min(n - 1, Math.floor(p * n * 0.999)), p);
+    } else {
+      let best = 0, bd = Infinity;
+      howSteps.forEach((s, k) => { const b = s.getBoundingClientRect(); const d = Math.abs(b.top + b.height / 2 - vh * 0.5); if (d < bd) { bd = d; best = k; } });
+      setHowStep(best, (best + 1) / howSteps.length);
+    }
+  }
+  layoutHow();
+  window.addEventListener('load', layoutHow);
+
   function tick() {
     const y = getScroll();
     updateHeader(y);
@@ -407,6 +465,8 @@
       w.img.style.transform = `scale(${(1 + 0.12 * (1 - w.cur)).toFixed(4)})`;
     });
 
+    tickHow();
+
     // footer: content drifts up from behind the page, wordmark rises out of its mask
     if (footer && footerInner) {
       const r = footer.getBoundingClientRect();
@@ -430,8 +490,10 @@
   requestAnimationFrame(raf);
 
   window.addEventListener('resize', () => {
+    const vhChanged = Math.abs(window.innerHeight - vh) > 120;
     vh = window.innerHeight;
-    if (window.innerWidth !== vw) { vw = window.innerWidth; if (vw > 1023) closeMobileMenu(); }
+    if (window.innerWidth !== vw) { vw = window.innerWidth; if (vw > 1023) closeMobileMenu(); layoutHow(); }
+    else if (vhChanged) layoutHow();
   });
 
   // expose for page-specific scripts

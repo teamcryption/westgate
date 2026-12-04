@@ -96,7 +96,7 @@
 .pcard .btn { margin-top: auto; }
 .pcard:hover .pcard__img > img { transform: scale(1.06); }
 .pcard:hover .pcard__sw { transform: translateY(-4px); }
-.pcard:hover .btn::before { transform: translateY(0); }
+.pcard:hover .btn { background-size: 100% 100%; }
 .pcard:hover .btn__label span { transform: translateY(-100%); }
 .pcard:hover .btn .ico { transform: translateX(3px); }
 
@@ -131,7 +131,8 @@
 .cat-cta__text { display: flex; flex-direction: column; gap: 20px; max-width: 640px; }
 .cat-cta__text .t-body-m { max-width: 560px; color: var(--text-inverse-secondary); }
 .cat-cta__actions { display: flex; flex-direction: column; gap: 12px; flex: none; }
-.btn--ghost-light { --btn-bg: transparent; --btn-fg: var(--text-inverse); --btn-fill: var(--bg-page); --btn-fg-hover: var(--text-primary); border-color: var(--text-inverse); }
+.btn--ghost-light { --btn-bg: transparent; --btn-fg: var(--text-inverse); --btn-fill: var(--bg-page); --btn-fg-hover: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-inverse); }
+.ab-btn-ghost:hover, .ins-btn-ghost:hover, .btn--ghost-light:hover, .sv-btn-ghost:hover { box-shadow: inset 0 0 0 1px transparent; }
 
 /* =========================================================
    Responsive
