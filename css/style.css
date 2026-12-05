@@ -238,8 +238,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* mobile menu */
 .mobile-menu {
-  position: fixed; inset: 0; z-index: 60; background: var(--bg-page); overflow-y: auto;
-  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  position: fixed; inset: 0; z-index: 60; background: var(--bg-page); overflow-y: auto; overflow-x: hidden;
+  height: 100vh; height: 100dvh; /* iOS: exact visible height so the bottom CTAs scroll into reach */
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
   display: flex; flex-direction: column; padding-bottom: 32px;
   clip-path: inset(0 0 100% 0); visibility: hidden;
   transition: clip-path .7s var(--ease-io), visibility 0s linear .7s;
@@ -280,6 +281,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .mobile-menu__contact { display: flex; flex-direction: column; gap: 8px; color: var(--text-secondary); }
 .mobile-menu__contact a { display: flex; align-items: center; gap: 10px; }
 .mobile-menu__contact img { width: 18px; height: 18px; }
+.mobile-menu__contact a, .mm-phones { padding: 4px 0; }
+.mm-phones { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mm-phones span { opacity: .5; }
 
 /* =========================================================
    Hero

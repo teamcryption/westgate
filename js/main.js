@@ -24,7 +24,11 @@
   /* ---------------- smooth scroll ---------------- */
   let lenis = null;
   if (window.Lenis && !reduce) {
-    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
+    // overlays that scroll on their own (mobile menu, product modal) are never driven by Lenis
+    lenis = new window.Lenis({
+      lerp: 0.1, smoothWheel: true, wheelMultiplier: 1,
+      prevent: (node) => node.id === 'mobileMenu' || (node.classList && node.classList.contains('pdp-modal__panel')),
+    });
   }
   const getScroll = () => (lenis ? lenis.scroll : window.scrollY);
 
