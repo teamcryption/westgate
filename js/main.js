@@ -81,9 +81,6 @@
     $$('.split-word', el).forEach((w) => w.setAttribute('aria-hidden', 'true'));
   }
   $$('[data-split]').forEach((el) => splitNode(el, el.dataset.split));
-  const statement = $('[data-statement]');
-  if (statement) splitNode(statement, 'words');
-  const statementWords = statement ? $$('.split-word', statement) : [];
 
   /* ---------------- reveal on enter ---------------- */
   const revealTargets = $$('[data-reveal]:not([data-hero-reveal]), [data-split]:not([data-hero-split])');
@@ -165,6 +162,7 @@
   function openMega() {
     if (!mega) return;
     clearTimeout(megaTimer);
+    loadImages(mega);
     mega.classList.add('is-open');
     scrim && scrim.classList.add('is-on');
     megaToggle.setAttribute('aria-expanded', 'true');
@@ -201,6 +199,7 @@
   function openMobileMenu() {
     if (!mobileMenu) return;
     menuOpen = true;
+    loadImages(mobileMenu);
     mobileMenu.classList.add('is-open');
     mobileMenu.setAttribute('aria-hidden', 'false');
     $$('[data-menu-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
@@ -228,31 +227,81 @@
     if (e.key === 'Escape') { closeMega(); closeMobileMenu(); }
   });
 
-  /* ---------------- Instagram feed carousel ---------------- */
+  /* ---------------- deferred images ----------------
+     Images that start hidden (mega menu, mobile menu, Instagram feed) carry data-src instead of src,
+     so they cost nothing on first load and are fetched only when they are about to be seen. */
+  function loadImages(scope) {
+    if (!scope) return;
+    $$('img[data-src]', scope).forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+  }
+  const whenIdle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 2500));
+  // desktop: warm the mega-menu thumbnails once the page has finished loading, so hover feels instant
+  if (mega && window.matchMedia('(hover: hover) and (min-width: 1024px)').matches) {
+    const warm = () => whenIdle(() => loadImages(mega));
+    document.readyState === 'complete' ? warm() : window.addEventListener('load', warm, { once: true });
+  }
+
+  /* ---------------- Instagram feed carousel (endless loop) ----------------
+     The newest post starts in the centre, highlighted. Posts are cloned on both sides so the
+     carousel never reaches an end: after each move it silently jumps back to the middle copy.
+     If /api/instagram returns live posts (Vercel function, needs INSTAGRAM_ACCESS_TOKEN),
+     they replace the built-in posts. */
   const feed = $('[data-feed]');
-  if (feed) {
+  if (feed) initFeed(feed);
+
+  function initFeed(feed) {
     const track = $('[data-feed-track]', feed);
-    const posts = $$('.post', track);
     const dotsWrap = $('[data-feed-dots]');
     const prev = $('[data-feed-prev]');
     const next = $('[data-feed-next]');
-    let index = Math.max(0, posts.findIndex((p) => p.classList.contains('is-active')));
-    let dragX = null, dragDelta = 0, moved = false, autoTimer;
+    let items = [], dots = [], N = 0, index = 0, m = null;
+    let dragX = null, dragDelta = 0, moved = false, autoTimer, settleTimer, visible = false, near = false;
 
-    const dots = posts.map((_, i) => {
-      const d = document.createElement('button');
-      d.type = 'button';
-      d.setAttribute('aria-label', `Show post ${i + 1}`);
-      d.addEventListener('click', () => go(i));
-      dotsWrap && dotsWrap.appendChild(d);
-      return d;
-    });
+    const PRODUCTS = [
+      // [name, page slug, code] — longest names first so 'Light Natural Oak' wins over 'Oak' matches
+      ['Light Natural Oak', 'light-natural-oak', '8020S-2'], ['Light Ash Oak', 'light-ash-oak', 'YC004'], ['Light Oak', 'light-oak', '8066-1'],
+      ['Brown Oak', 'brown-oak', '8001-36'], ['Honey Oak', 'honey-oak', '8006-8'], ['Classic Oak', 'classic-oak', '8021S-1'],
+      ['Silver Oak', 'silver-oak', '8063-1'], ['Summer Gum', 'summer-gum', '8067-1'], ['Spotted Gum', 'spotted-gum', '8020-10'], ['Maple', 'maple', '8409'],
+    ];
 
-    function metrics() {
-      const inactive = posts.find((p, i) => i !== index) || posts[0];
+    function cloneOf(p) {
+      const c = p.cloneNode(true);
+      c.dataset.clone = '1';
+      c.setAttribute('aria-hidden', 'true');
+      $$('a, button', c).forEach((el) => { el.tabIndex = -1; });
+      return c;
+    }
+
+    function build() {
+      $$('.post[data-clone]', track).forEach((p) => p.remove());
+      const originals = $$('.post', track);
+      originals.forEach((p) => p.classList.remove('is-active'));
+      N = originals.length;
+      if (!N) return;
+      track.prepend(...originals.map(cloneOf));
+      track.append(...originals.map(cloneOf));
+      items = $$('.post', track);
+      if (dotsWrap) {
+        dotsWrap.innerHTML = '';
+        dots = originals.map((_, i) => {
+          const d = document.createElement('button');
+          d.type = 'button';
+          d.setAttribute('aria-label', `Show post ${i + 1}`);
+          d.addEventListener('click', () => jumpTo(i));
+          dotsWrap.appendChild(d);
+          return d;
+        });
+      }
+      index = N; // the first real post = the newest
+      measure();
+      render(false);
+      if (near) loadImages(track);
+    }
+
+    // read the CSS widths once (not the animating ones); refreshed on resize
+    function measure() {
       const cs = getComputedStyle(track);
       const gap = parseFloat(cs.columnGap || cs.gap) || 24;
-      // read the CSS widths, not the animating ones
       const probe = document.createElement('div');
       probe.className = 'post';
       probe.style.cssText = 'position:absolute;visibility:hidden;transition:none';
@@ -261,28 +310,44 @@
       probe.classList.add('is-active');
       const wa = probe.getBoundingClientRect().width;
       probe.remove();
-      return { w, wa, gap, inactive };
+      m = { w, wa, gap, fw: feed.clientWidth };
     }
-    function offsetFor(i, extra = 0) {
-      const { w, wa, gap } = metrics();
-      const center = i * (w + gap) + wa / 2;
-      return feed.clientWidth / 2 - center + extra;
-    }
+    const offsetFor = (i, extra = 0) => m.fw / 2 - (i * (m.w + m.gap) + m.wa / 2) + extra;
+
     function render(animate = true) {
-      posts.forEach((p, i) => p.classList.toggle('is-active', i === index));
-      dots.forEach((d, i) => { d.classList.toggle('is-active', i === index); d.setAttribute('aria-current', i === index ? 'true' : 'false'); });
+      const real = ((index - N) % N + N) % N;
+      items.forEach((p, i) => p.classList.toggle('is-active', i === index));
+      dots.forEach((d, i) => { d.classList.toggle('is-active', i === real); d.setAttribute('aria-current', i === real ? 'true' : 'false'); });
       track.classList.toggle('is-anim', animate);
-      track.style.transform = `translate3d(${offsetFor(index)}px,0,0)`;
-      if (prev) prev.disabled = index === 0;
-      if (next) next.disabled = index === posts.length - 1;
+      track.style.transform = `translate3d(${offsetFor(index).toFixed(1)}px,0,0)`;
     }
-    function go(i) { index = clamp(i, 0, posts.length - 1); render(); restartAuto(); }
-    prev && prev.addEventListener('click', () => go(index - 1));
-    next && next.addEventListener('click', () => go(index + 1));
+    // jump (without animation) to the same post in the middle copy
+    function settle() {
+      clearTimeout(settleTimer);
+      if (index >= N && index < 2 * N) return;
+      index = ((index - N) % N + N) % N + N;
+      track.classList.add('is-jump');
+      render(false);
+      void track.offsetWidth;
+      track.classList.remove('is-jump');
+    }
+    function step(d) {
+      if (!N || !d) return;
+      settle();
+      index += clamp(d, -(N - 1), N - 1);
+      render(true);
+      settleTimer = setTimeout(settle, 850);
+      restartAuto();
+    }
+    function jumpTo(real) { settle(); step(real + N - index); }
+
+    prev && prev.addEventListener('click', () => step(-1));
+    next && next.addEventListener('click', () => step(1));
 
     // drag / swipe
     feed.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || !N) return;
+      settle();
       dragX = e.clientX; dragDelta = 0; moved = false;
       track.classList.remove('is-anim');
       feed.classList.add('is-dragging');
@@ -291,47 +356,103 @@
       if (dragX === null) return;
       dragDelta = e.clientX - dragX;
       if (Math.abs(dragDelta) > 6) moved = true;
-      track.style.transform = `translate3d(${offsetFor(index, dragDelta)}px,0,0)`;
-    });
-    window.addEventListener('pointerup', () => {
+      track.style.transform = `translate3d(${offsetFor(index, dragDelta).toFixed(1)}px,0,0)`;
+    }, { passive: true });
+    const endDrag = () => {
       if (dragX === null) return;
       feed.classList.remove('is-dragging');
-      const { w, gap } = metrics();
-      if (Math.abs(dragDelta) > 40) {
-        const steps = Math.max(1, Math.round(Math.abs(dragDelta) / (w + gap)));
-        index = clamp(index - Math.sign(dragDelta) * steps, 0, posts.length - 1);
-      }
       dragX = null;
-      render();
-      restartAuto();
-    });
+      if (Math.abs(dragDelta) > 40) step(-Math.sign(dragDelta) * Math.max(1, Math.round(Math.abs(dragDelta) / (m.w + m.gap))));
+      else { render(true); restartAuto(); }
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
     feed.addEventListener('click', (e) => {
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
       const post = e.target.closest('.post');
       if (post && !post.classList.contains('is-active') && !e.target.closest('.chip')) {
         e.preventDefault();
-        go(posts.indexOf(post));
+        step(items.indexOf(post) - index);
       }
     }, true);
     feed.addEventListener('dragstart', (e) => e.preventDefault());
 
-    // gentle autoplay while visible
-    let visible = false;
+    // autoplay while visible: one post after another, forever
     function restartAuto() {
       clearInterval(autoTimer);
       if (reduce) return;
       autoTimer = setInterval(() => {
-        if (!visible || feed.matches(':hover') || dragX !== null) return;
-        index = index >= posts.length - 1 ? 0 : index + 1;
-        render();
+        if (!visible || document.hidden || feed.matches(':hover') || dragX !== null) return;
+        step(1);
       }, 4500);
     }
+
+    // live Instagram posts (only when the section is close, so it never slows the first load)
+    let fetched = false;
+    function fetchLive() {
+      if (fetched || !window.fetch) return;
+      fetched = true;
+      fetch('/api/instagram', { headers: { Accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          const posts = data && Array.isArray(data.posts) ? data.posts.filter((p) => p.image) : [];
+          if (posts.length < 3) return;
+          track.replaceChildren(...posts.slice(0, 12).map(livePost));
+          build();
+        })
+        .catch(() => {});
+    }
+    function el(tag, cls, attrs) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (attrs) Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+      return n;
+    }
+    function livePost(p) {
+      const caption = (p.caption || '').replace(/\s+/g, ' ').trim();
+      const short = caption.length > 70 ? `${caption.slice(0, 67).replace(/\s+\S*$/, '')}…` : caption;
+      const product = PRODUCTS.find(([name]) => caption.toLowerCase().includes(name.toLowerCase()));
+      const art = el('article', 'post');
+      const media = el('a', 'post__media', { href: p.permalink, target: '_blank', rel: 'noopener', 'aria-label': 'Open this post on Instagram' });
+      media.appendChild(el('img', '', { 'data-src': p.image, alt: short || 'Instagram post by @westgatefloors', decoding: 'async' }));
+      const handle = el('span', 'post__handle');
+      handle.append(el('img', '', { src: 'assets/icon-instagram-sm.svg', alt: '' }), 'westgatefloors');
+      const type = el('span', 'post__type');
+      const isVideo = p.type === 'VIDEO';
+      const isAlbum = p.type === 'CAROUSEL_ALBUM';
+      type.appendChild(el('img', isAlbum ? 'is-16' : '', { src: isVideo ? 'assets/icon-play.svg' : 'assets/icon-layers-white.svg', alt: isVideo ? 'Video post' : isAlbum ? 'Carousel post' : 'Photo post' }));
+      const cap = el('p', 'post__caption');
+      cap.textContent = short;
+      media.append(handle, type, cap);
+      if (isVideo) { const s = el('span', 'post__sound'); s.appendChild(el('img', '', { src: 'assets/icon-volume.svg', alt: '' })); media.appendChild(s); }
+      const chip = el('a', 'chip', product ? { href: `product-${product[1]}.html` } : { href: p.permalink, target: '_blank', rel: 'noopener' });
+      chip.appendChild(el('img', '', product ? { 'data-src': `assets/products/${product[1]}-swatch.webp`, alt: '' } : { src: 'assets/icon-instagram-btn.svg', alt: '', style: 'object-fit:contain;padding:10px;background:var(--bg-inverse)' }));
+      const text = el('span', 'chip__text');
+      const t1 = el('span', 't-strong'); t1.textContent = product ? product[0] : 'View on Instagram';
+      const t2 = el('span', 't-caption'); t2.textContent = product ? `${product[2] ? `${product[2]} · ` : ''}Shop this floor` : '@westgatefloors';
+      text.append(t1, t2);
+      chip.append(text, el('i', 'ico ico--18 ico-arrow-ur'));
+      art.append(media, chip);
+      return art;
+    }
+
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(feed);
+      const nearIO = new IntersectionObserver((en) => {
+        if (!en[0].isIntersecting) return;
+        near = true;
+        loadImages(track);
+        fetchLive();
+        nearIO.disconnect();
+      }, { rootMargin: '800px 0px' });
+      nearIO.observe(feed);
+    } else {
+      near = visible = true;
+      fetchLive();
     }
-    render(false);
+    build();
     restartAuto();
-    window.addEventListener('resize', () => render(false));
+    window.addEventListener('resize', () => { if (!N) return; measure(); render(false); });
   }
 
   /* ---------------- reviews swipe dots (mobile) ---------------- */
@@ -346,19 +467,59 @@
     }, { passive: true });
   }
 
-  /* ---------------- quote form ---------------- */
+  /* ---------------- quote form → email ----------------
+     Requests are delivered to the Westgate inbox through FormSubmit (no server needed).
+     The very first request sends an "Activate form" email to that inbox — click it once.
+     If sending fails, the visitor gets a ready-to-send email instead, so no lead is lost. */
+  const QUOTE_TO = 'westgatefloorsvic@gmail.com';
+  const QUOTE_ENDPOINT = `https://formsubmit.co/ajax/${QUOTE_TO}`;
+  const LABELS = { name: 'Name', phone: 'Phone', email: 'Email', suburb: 'Suburb', type: 'Flooring type', role: 'I am a', service: 'Service',
+    product: 'Product', area: 'Approx. area (m²)', length: 'Length (m)', width: 'Width (m)', details: 'Project details', samples: 'Send samples' };
+
+  function quoteData(form) {
+    const out = {};
+    new FormData(form).forEach((v, k) => { if (!k.startsWith('_') && String(v).trim()) out[LABELS[k] || k] = k === 'samples' ? 'Yes' : String(v).trim(); });
+    return out;
+  }
+  function mailtoFor(data) {
+    const body = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n');
+    return `mailto:${QUOTE_TO}?subject=${encodeURIComponent('Quote request — Westgate Floors website')}&body=${encodeURIComponent(body)}`;
+  }
+
   $$('[data-quote-form]').forEach((form) => {
+    const btn = $('[type="submit"]', form);
+    const err = $('.form-error', form);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      form.classList.remove('is-sent', 'is-failed');
       let ok = true;
       $$('[required]', form).forEach((input) => {
         const bad = !input.value.trim();
         input.closest('.field').classList.toggle('is-invalid', bad);
         if (bad && ok) { input.focus(); ok = false; }
       });
-      if (!ok) return;
-      form.classList.add('is-sent');
-      form.reset();
+      if (!ok || form.classList.contains('is-sending')) return;
+      const honey = form.querySelector('[name="_honey"]');
+      if (honey && honey.value) return; // bot
+      const data = quoteData(form);
+      const payload = Object.assign({}, data, {
+        _subject: `New quote request — ${data.Name || 'website'}${data.Suburb ? ` (${data.Suburb})` : ''}`,
+        _template: 'table', _captcha: 'false', Page: location.href.split('#')[0],
+      });
+      if (data.Email) payload._replyto = data.Email;
+      form.classList.add('is-sending');
+      if (btn) btn.disabled = true;
+      fetch(QUOTE_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) })
+        .then((r) => r.json().then((j) => r.ok && String(j.success) === 'true'))
+        .catch(() => false)
+        .then((sent) => {
+          form.classList.remove('is-sending');
+          if (btn) btn.disabled = false;
+          if (sent) { form.classList.add('is-sent'); form.reset(); return; }
+          form.classList.add('is-failed');
+          const link = err && $('a', err);
+          if (link) link.href = mailtoFor(data);
+        });
     });
     form.addEventListener('input', (e) => {
       const f = e.target.closest('.field');
@@ -368,12 +529,27 @@
 
   /* ---------------- scroll-linked effects ---------------- */
   const heroMedia = $('[data-hero-media] img');
-  const about = $('[data-about]');
-  const wipes = $$('[data-wipe]').map((el) => ({ el, mask: $('.service-row__mask', el), img: $('img', el), cur: 0, init: false }));
+  const wipes = $$('[data-wipe]').map((el) => ({ el, mask: $('.service-row__mask', el), img: $('img', el), cur: 0, init: false, near: false }));
   const footer = $('[data-footer]');
   const footerInner = $('[data-footer-inner]');
   const footerWord = $('[data-footer-word]');
-  let footerCur = 0, wordCur = 0;
+  let footerCur = 0, wordCur = 0, footerNear = false;
+  // only measure elements that are on (or close to) the screen
+  let dirty = true;
+  if ('IntersectionObserver' in window) {
+    const nearIO = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        const w = wipes.find((x) => x.el === e.target);
+        if (w) w.near = e.isIntersecting; else footerNear = e.isIntersecting;
+      });
+      dirty = true;
+    }, { rootMargin: '200px 0px' });
+    wipes.forEach((w) => nearIO.observe(w.el));
+    footer && nearIO.observe(footer);
+  } else {
+    wipes.forEach((w) => { w.near = true; });
+    footerNear = true;
+  }
 
   // How it works: the dark card pins to the viewport while the four steps light up one by one,
   // then the page scrolls on. If the card is taller than the screen (small phones) it isn't pinned;
@@ -431,34 +607,23 @@
     updateHeader(y);
     if (reduce) return;
 
-    // hero: slow parallax + settle once the intro is done
-    if (heroMedia && root.classList.contains('is-ready')) {
+    // hero: slow parallax + settle once the intro is done (only while it is on screen)
+    if (heroMedia && root.classList.contains('is-ready') && y < vh * 1.4) {
       const p = clamp(y / vh, 0, 1.2);
       heroMedia.style.transform = `translate3d(0, ${p * 14}%, 0) scale(${1 + p * 0.06})`;
     }
 
-    // pinned statement — words fill in as the section scrolls past
-    if (about && statementWords.length) {
-      const r = about.getBoundingClientRect();
-      const p = clamp((vh * 0.55 - r.top) / (r.height - vh * 0.7));
-      const n = statementWords.length;
-      const lit = p * (n + 2);
-      statementWords.forEach((w, i) => {
-        const o = clamp(lit - i, 0.15, 1);
-        if (w._o !== o) { w.style.opacity = o; w._o = o; }
-      });
-    }
-
     // service photos: wipe open left→right and settle from 1.12x
     wipes.forEach((w) => {
+      if (!w.near) return;
       const r = w.el.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > vh + 200) { if (!w.init) return; }
       // desktop: tied to the whole pass through the viewport; mobile: finish by the time
       // the photo's top reaches ~30% of the (short) viewport so it never sits half-wiped
       const target = window.innerWidth < 768
         ? clamp((vh - r.top) / (vh * 0.7))
         : clamp(clamp((vh - r.top) / (vh + r.height)) / 0.72);
       w.cur = w.init ? lerp(w.cur, target, 0.12) : target;
+      if (Math.abs(w.cur - target) > 0.0005) dirty = true; else w.cur = target;
       w.init = true;
       const hide = (1 - w.cur) * 100;
       w.mask.style.clipPath = `inset(0 ${hide.toFixed(2)}% 0 0)`;
@@ -468,30 +633,42 @@
     tickHow();
 
     // footer: content drifts up from behind the page, wordmark rises out of its mask
-    if (footer && footerInner) {
+    if (footer && footerInner && footerNear) {
       const r = footer.getBoundingClientRect();
       const p = clamp((vh - r.top) / Math.min(r.height, vh));
       footerCur = lerp(footerCur, p, 0.14);
+      if (Math.abs(footerCur - p) > 0.0005) dirty = true;
       footerInner.style.transform = `translate3d(0, ${(-(1 - footerCur) * 100).toFixed(2)}px, 0)`;
       if (footerWord) {
         const mr = footerWord.parentNode.getBoundingClientRect();
         const q = clamp((vh - mr.top) / (mr.height + vh * 0.25));
         wordCur = lerp(wordCur, q, 0.14);
+        if (Math.abs(wordCur - q) > 0.0005) dirty = true;
         footerWord.style.transform = `translate3d(0, ${((1 - wordCur) * 85).toFixed(2)}%, 0)`;
       }
     }
   }
 
+  // the loop only does layout work when the page actually scrolled or an effect is still easing,
+  // so an idle page costs (almost) nothing — important on low-end phones
+  let lastTickY = -1;
   function raf(t) {
     if (lenis) lenis.raf(t);
-    tick();
+    const y = getScroll();
+    if (dirty || y !== lastTickY) {
+      lastTickY = y;
+      dirty = false;
+      tick();
+    }
     requestAnimationFrame(raf);
   }
   requestAnimationFrame(raf);
+  window.addEventListener('load', () => { dirty = true; });
 
   window.addEventListener('resize', () => {
     const vhChanged = Math.abs(window.innerHeight - vh) > 120;
     vh = window.innerHeight;
+    dirty = true;
     if (window.innerWidth !== vw) { vw = window.innerWidth; if (vw > 1023) closeMobileMenu(); layoutHow(); }
     else if (vhChanged) layoutHow();
   });
