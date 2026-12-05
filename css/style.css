@@ -239,6 +239,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* mobile menu */
 .mobile-menu {
   position: fixed; inset: 0; z-index: 60; background: var(--bg-page); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   display: flex; flex-direction: column; padding-bottom: 32px;
   clip-path: inset(0 0 100% 0); visibility: hidden;
   transition: clip-path .7s var(--ease-io), visibility 0s linear .7s;
@@ -283,7 +284,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* =========================================================
    Hero
    ========================================================= */
-.hero { padding: calc(var(--frame) * 2 + 72px) var(--frame) var(--frame); height: 100vh; height: 100svh; min-height: 720px; max-height: 1080px; }
+/* the hero always fills exactly one screen (svh = the visible viewport on mobile browsers) */
+.hero { padding: calc(var(--frame) * 2 + 72px) var(--frame) var(--frame); height: 100vh; height: 100svh; min-height: 560px; }
 .hero__card {
   position: relative; height: 100%; border-radius: var(--r-lg); overflow: hidden; background: #b28f76;
   display: flex; flex-direction: column; padding: 64px; color: #fff;
@@ -340,13 +342,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 .js .eyebrow[data-reveal].is-in::before { transform: none; }
 
 /* =========================================================
-   About statement (pinned, words fill in as you scroll)
+   About statement (static: no pin, no scroll animation)
    ========================================================= */
-.about { height: 200vh; position: relative; }
-.about__pin { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 0 var(--gutter); }
+.about { padding: 96px var(--gutter) 24px; }
+.about__pin { display: flex; flex-direction: column; gap: 32px; }
 .about__statement { font-size: 56px; font-weight: 600; line-height: 1.12; letter-spacing: -0.01em; max-width: 1080px; }
 .about__statement .muted { color: var(--text-secondary); }
-.js .about__statement .split-word { opacity: .15; transition: opacity .25s linear; }
 
 /* =========================================================
    Services (rows rise in; photos wipe open with scroll)
@@ -460,6 +461,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .feed.is-dragging { cursor: grabbing; }
 .feed__track { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 24px; height: 100%; will-change: transform; }
 .feed__track.is-anim { transition: transform .8s var(--ease-out); }
+/* silent jump back to the middle copy of the endless loop */
+.feed__track.is-jump, .feed__track.is-jump .post, .feed__track.is-jump .post__media { transition: none !important; }
 .post { width: 260px; flex: none; display: flex; flex-direction: column; gap: 12px; transition: width .7s var(--ease-out); }
 .post__media { position: relative; height: 462px; border-radius: var(--r-lg); overflow: hidden; color: #fff; transition: height .7s var(--ease-out); }
 .post__media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: transform 1s var(--ease-out); }
@@ -546,6 +549,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 .form-card .t-caption { color: var(--text-secondary); }
 .form-success { display: none; padding: 14px 16px; border-radius: var(--r-md); background: var(--bg-accent-subtle); color: var(--text-accent); font-size: 14px; }
 .form-card.is-sent .form-success { display: block; }
+.form-error { display: none; padding: 14px 16px; border-radius: var(--r-md); background: #fbe9e7; color: #8c1d18; font-size: 14px; }
+.form-error a { text-decoration: underline; font-weight: 600; }
+.form-card.is-failed .form-error { display: block; }
+.form-card.is-sending [type="submit"] { opacity: .6; cursor: progress; }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* =========================================================
    Footer (content slides up out of the page, big wordmark reveals)
@@ -625,8 +633,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   .header-bar { height: 64px; padding: 12px 12px 12px 16px; }
   .header-bar .logo { width: 163.2px; height: 20.4px; margin-left: 0; }
 
-  .hero { padding: 88px 16px 0; height: auto; min-height: 0; max-height: none; }
-  .hero__card { height: 640px; padding: 32px 24px; }
+  .hero { padding: 88px 16px 16px; height: 100vh; height: 100svh; min-height: 520px; }
+  .hero__card { height: 100%; padding: 32px 24px; }
   .hero__media img { object-position: 81% 50%; }
   .hero__content { gap: 20px; }
   .hero__title { font-size: 34px; line-height: 1.14; letter-spacing: -0.01em; width: auto; }
@@ -635,8 +643,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   .hero .btn { padding: 12px 20px; }
   .hero .btn .ico { width: 20px; height: 20px; }
 
-  .about { height: 170vh; }
-  .about__pin { padding: 0 var(--gutter); gap: 24px; }
+  .about { padding: 56px var(--gutter) 8px; }
+  .about__pin { gap: 24px; }
   .about__statement { font-size: 26px; line-height: 1.22; letter-spacing: -0.01em; }
 
   .services { gap: 32px; }
@@ -737,6 +745,22 @@ ul { margin: 0; padding: 0; list-style: none; }
   .socials { justify-content: flex-start; order: -1; }
   .legal { justify-content: flex-start; gap: 16px; }
 }
+
+/* =========================================================
+   Floating WhatsApp button
+   ========================================================= */
+.wa-fab {
+  position: fixed; z-index: 45; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  width: 60px; height: 60px; border-radius: var(--r-full); background: #25d366;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 10px 28px -8px rgba(28, 29, 33, .45);
+  transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out), opacity .4s;
+}
+.wa-fab:hover, .js.is-ready .wa-fab:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 16px 32px -10px rgba(28, 29, 33, .5); }
+.wa-fab img { width: 30px; height: 30px; }
+.js .wa-fab { opacity: 0; transform: scale(.6); }
+.js.is-ready .wa-fab, .js .wa-fab.is-shown { opacity: 1; transform: none; }
+@media (max-width: 767px) { .wa-fab { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 54px; height: 54px; } .wa-fab img { width: 28px; height: 28px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; transition-delay: 0s !important; }

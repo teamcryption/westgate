@@ -14,8 +14,14 @@
     const dots = $$('.pdp-dots span', stage);
     const counter = $('[data-counter]');
     let index = 0;
+    // slides after the first load on demand (current + both neighbours), not all at once
+    const ensure = (k) => {
+      const img = slides[(k + slides.length) % slides.length].querySelector('img[data-src]');
+      if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+    };
     const go = (i) => {
       index = (i + slides.length) % slides.length;
+      ensure(index); ensure(index + 1); ensure(index - 1);
       slides.forEach((s, k) => s.classList.toggle('is-active', k === index));
       thumbs.forEach((t, k) => { t.classList.toggle('is-active', k === index); t.setAttribute('aria-selected', String(k === index)); });
       dots.forEach((d, k) => d.classList.toggle('is-active', k === index));
@@ -37,6 +43,9 @@
       if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
     });
     stage.addEventListener('pointercancel', () => { sx = null; });
+    // warm the next photo once the page has loaded
+    const warm = () => setTimeout(() => { ensure(1); ensure(-1); }, 1200);
+    document.readyState === 'complete' ? warm() : window.addEventListener('load', warm, { once: true });
   }
 
   /* ---------------- box calculator ---------------- */
