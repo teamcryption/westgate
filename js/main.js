@@ -420,17 +420,17 @@
       const media = el('a', 'post__media', { href: p.permalink, target: '_blank', rel: 'noopener', 'aria-label': 'Open this post on Instagram' });
       media.appendChild(el('img', '', { 'data-src': p.image, alt: short || 'Instagram post by @westgatefloors', decoding: 'async' }));
       const handle = el('span', 'post__handle');
-      handle.append(el('img', '', { src: 'assets/icon-instagram-sm.svg', alt: '' }), 'westgatefloors');
+      handle.append(el('img', '', { src: '/assets/icon-instagram-sm.svg', alt: '' }), 'westgatefloors');
       const type = el('span', 'post__type');
       const isVideo = p.type === 'VIDEO';
       const isAlbum = p.type === 'CAROUSEL_ALBUM';
-      type.appendChild(el('img', isAlbum ? 'is-16' : '', { src: isVideo ? 'assets/icon-play.svg' : 'assets/icon-layers-white.svg', alt: isVideo ? 'Video post' : isAlbum ? 'Carousel post' : 'Photo post' }));
+      type.appendChild(el('img', isAlbum ? 'is-16' : '', { src: isVideo ? '/assets/icon-play.svg' : '/assets/icon-layers-white.svg', alt: isVideo ? 'Video post' : isAlbum ? 'Carousel post' : 'Photo post' }));
       const cap = el('p', 'post__caption');
       cap.textContent = short;
       media.append(handle, type, cap);
-      if (isVideo) { const s = el('span', 'post__sound'); s.appendChild(el('img', '', { src: 'assets/icon-volume.svg', alt: '' })); media.appendChild(s); }
-      const chip = el('a', 'chip', product ? { href: `product-${product[1]}.html` } : { href: p.permalink, target: '_blank', rel: 'noopener' });
-      chip.appendChild(el('img', '', product ? { 'data-src': `assets/products/${product[1]}-swatch.webp`, alt: '' } : { src: 'assets/icon-instagram-btn.svg', alt: '', style: 'object-fit:contain;padding:10px;background:var(--bg-inverse)' }));
+      if (isVideo) { const s = el('span', 'post__sound'); s.appendChild(el('img', '', { src: '/assets/icon-volume.svg', alt: '' })); media.appendChild(s); }
+      const chip = el('a', 'chip', product ? { href: `/products/${product[1]}` } : { href: p.permalink, target: '_blank', rel: 'noopener' });
+      chip.appendChild(el('img', '', product ? { 'data-src': `/assets/products/${product[1]}-swatch.webp`, alt: '' } : { src: '/assets/icon-instagram-btn.svg', alt: '', style: 'object-fit:contain;padding:10px;background:var(--bg-inverse)' }));
       const text = el('span', 'chip__text');
       const t1 = el('span', 't-strong'); t1.textContent = product ? product[0] : 'View on Instagram';
       const t2 = el('span', 't-caption'); t2.textContent = product ? `${product[2] ? `${product[2]} · ` : ''}Shop this floor` : '@westgatefloors';

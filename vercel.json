@@ -1,5 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/product", "destination": "/products", "permanent": true },
+    { "source": "/product-:slug", "destination": "/products/:slug", "permanent": true },
+    { "source": "/home", "destination": "/", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/products/:slug", "destination": "/product-:slug.html" }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
