@@ -8,7 +8,7 @@ import { vars } from '@/lib/utils';
 import '@/styles/pages/products.css';
 
 const TITLE = 'Hybrid Flooring — Product Catalogue | Westgate Floors';
-const DESCRIPTION = 'Ten waterproof SPC hybrid floors with a 2mm IXPE acoustic underlay, in 7mm and 8mm — supply only or supply & install.';
+const DESCRIPTION = 'Six waterproof 7mm SPC hybrid floors with a 2mm IXPE acoustic underlay — supply only or supply & install.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -47,8 +47,8 @@ export default function ProductsPage() {
             <Split as="h1" mode="chars" hero className="cat-hero__title">Hybrid Flooring</Split>
             <p className="cat-hero__lead" data-reveal data-hero-reveal style={vars({ '--d': '.45s' })}>
               <Responsive
-                d="Waterproof SPC hybrid floors made from 100% virgin SPC with a 2mm IXPE acoustic underlay. Ten modern colours in 7mm and 8mm — supply only or supply & install."
-                m="Waterproof SPC hybrid floors with a 2mm IXPE acoustic underlay. Ten modern colours in 7mm and 8mm."
+                d="Waterproof SPC hybrid floors made from 100% virgin SPC with a 2mm IXPE acoustic underlay. Six modern colours, all 7mm — supply only or supply & install."
+                m="Waterproof SPC hybrid floors with a 2mm IXPE acoustic underlay. Six modern colours, all 7mm."
               />
             </p>
           </div>
@@ -65,7 +65,7 @@ export default function ProductsPage() {
                 <span className="eyebrow" data-reveal="left">(Why Westgate hybrid)</span>
                 <Split as="h2" className="t-h2">Built for real Australian homes.</Split>
               </div>
-              <p className="cat-why__note" data-reveal style={vars({ '--d': '.2s' })}>7mm (5mm SPC + 2mm IXPE) and 8mm (6mm SPC + 2mm IXPE) constructions.</p>
+              <p className="cat-why__note" data-reveal style={vars({ '--d': '.2s' })}>7mm construction: 5mm SPC core + 2mm IXPE acoustic underlay.</p>
             </div>
             <div className="cat-why__grid">
               {FEATURES.map((f, i) => (

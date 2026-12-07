@@ -1,3 +1,5 @@
+import { PRODUCTS } from './products';
+
 // Single source of truth for business details, navigation and the products shown in menus.
 // Change a phone number, link or menu item here and every page updates.
 
@@ -39,6 +41,6 @@ export const MENU_PRODUCTS: MenuProduct[] = [
   { slug: 'light-ash-oak', name: 'Light Ash Oak', code: 'YC004', thickness: '7mm', megaAlt: 'Light Ash Oak hybrid floor' },
   { slug: 'maple', name: 'Maple', code: '8409', thickness: '7mm', megaAlt: 'Maple hybrid floor' },
 ];
-export const PRODUCT_COUNT = 10;
+export const PRODUCT_COUNT = PRODUCTS.length;
 
 export const productHref = (slug: string) => `/products/${slug}`;

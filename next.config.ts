@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 import { PRODUCTS } from './lib/products';
 
 const PRODUCT_SLUGS = PRODUCTS.map((p) => p.slug);
+// floors no longer sold (range is the six 7mm floors) — their old pages go to the catalogue
+const REMOVED_SLUGS = ['classic-oak', 'light-oak', 'silver-oak', 'spotted-gum'];
 const PAGES = ['about', 'services', 'products', 'inspiration', 'contact'];
 
 const nextConfig: NextConfig = {
@@ -22,6 +24,8 @@ const nextConfig: NextConfig = {
         { source: `/product-${s}`, destination: `/products/${s}`, permanent: true },
         { source: `/products/${s}.html`, destination: `/products/${s}`, permanent: true },
       ]),
+      ...REMOVED_SLUGS.flatMap((s) => [`/products/${s}`, `/products/${s}.html`, `/product-${s}.html`, `/product-${s}`])
+        .map((source) => ({ source, destination: '/products', permanent: true })),
     ];
   },
   async headers() {

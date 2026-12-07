@@ -1,6 +1,7 @@
 // "Selected work" feed: the built-in posts (shown until /api/instagram returns live ones)
 // and the mapping of a live Instagram post onto the same shape.
 import type { InstagramPost } from '@/lib/instagram';
+import { PRODUCTS } from '@/lib/products';
 import { productHref } from '@/lib/site';
 
 export type FeedPostKind = 'photo' | 'video' | 'carousel';
@@ -36,27 +37,14 @@ const builtIn = (
 
 export const BUILTIN_POSTS: FeedPostData[] = [
   builtIn('honey-oak', 'Honey Oak', '8006-8', '/assets/ig-honey-oak.webp', 'Kitchen island over Honey Oak hybrid', 'Island bench, meet Honey Oak.', 'carousel'),
-  builtIn('spotted-gum', 'Spotted Gum', '8020-10', '/assets/ig-spotted-gum.webp', 'Coastal living room with Spotted Gum hybrid', 'Coastal living room, laid in a day.', 'video'),
   builtIn('brown-oak', 'Brown Oak', '8001-36', '/assets/ig-brown-oak.webp', 'Close-up of Brown Oak click joint', 'The click joint, up close.', 'video'),
-  builtIn('classic-oak', 'Classic Oak', '8021S-1', '/assets/ig-classic-oak.webp', 'Sunken lounge refreshed with Classic Oak hybrid', 'Before and after: a sunken lounge refresh in Canberra.', 'video'),
-  builtIn('silver-oak', 'Silver Oak', '8063-1', '/assets/ig-silver-oak.webp', 'Apartment living room with Silver Oak hybrid', 'Apartment floors that handle real life.', 'carousel'),
   builtIn('summer-gum', 'Summer Gum', '8067-1', '/assets/ig-summer-gum.webp', 'Beach-house kitchen with Summer Gum hybrid', 'Warm gum tones for a beach-house kitchen.', 'video'),
   builtIn('light-ash-oak', 'Light Ash Oak', 'YC004', '/assets/prod-light-ash-oak.webp', 'Heritage front room with Light Ash Oak hybrid', 'Light Ash Oak in a heritage front room.', 'carousel'),
 ];
 
-/** Floors a caption can mention — longest names first so "Light Natural Oak" wins over "Light Oak". */
-const CAPTION_PRODUCTS: ReadonlyArray<{ name: string; slug: string; code: string }> = [
-  { name: 'Light Natural Oak', slug: 'light-natural-oak', code: '8020S-2' },
-  { name: 'Light Ash Oak', slug: 'light-ash-oak', code: 'YC004' },
-  { name: 'Light Oak', slug: 'light-oak', code: '8066-1' },
-  { name: 'Brown Oak', slug: 'brown-oak', code: '8001-36' },
-  { name: 'Honey Oak', slug: 'honey-oak', code: '8006-8' },
-  { name: 'Classic Oak', slug: 'classic-oak', code: '8021S-1' },
-  { name: 'Silver Oak', slug: 'silver-oak', code: '8063-1' },
-  { name: 'Summer Gum', slug: 'summer-gum', code: '8067-1' },
-  { name: 'Spotted Gum', slug: 'spotted-gum', code: '8020-10' },
-  { name: 'Maple', slug: 'maple', code: '8409' },
-];
+/** Floors a caption can mention (the current range) — longest names first so "Light Natural Oak" wins over shorter names. */
+const CAPTION_PRODUCTS: ReadonlyArray<{ name: string; slug: string; code: string }> =
+  [...PRODUCTS].sort((a, b) => b.name.length - a.name.length).map(({ name, slug, code }) => ({ name, slug, code }));
 
 /** Shorten a caption to ~70 characters on a word boundary. */
 export function shortCaption(caption: string) {

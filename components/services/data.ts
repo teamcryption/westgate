@@ -66,8 +66,8 @@ export const FAQS: FaqEntry[] = [
     },
   },
   {
-    q: 'Should I choose 7mm or 8mm hybrid?',
-    a: 'Both share the same waterproof SPC core and 2mm IXPE acoustic underlay. 8mm adds a little rigidity and a more solid feel underfoot — worth it for large open-plan areas. 7mm suits most rooms and budgets.',
+    q: 'Is 7mm hybrid thick enough?',
+    a: 'Yes. Every floor in our range is 7mm: a rigid 5mm waterproof SPC core with a pre-attached 2mm IXPE acoustic underlay. It is stable over large open-plan areas, quiet and comfortable underfoot, and suits almost every room and budget.',
   },
   {
     q: { d: 'Can hybrid flooring go in kitchens and bathrooms?', m: 'Can hybrid go in kitchens and bathrooms?' },

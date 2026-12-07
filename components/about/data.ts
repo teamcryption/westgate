@@ -20,7 +20,7 @@ export const AUDIENCES: Audience[] = [
 export type Category = { href: string; img: string; alt: string; title: string; meta: { d: string; m: string } };
 const ENQUIRE = { d: 'Enquire for current range', m: 'Enquire' };
 export const CATEGORIES: Category[] = [
-  { href: '/products', img: '/assets/about-cat-hybrid.webp', alt: 'Living room with a light grey hybrid floor and city views', title: 'Hybrid flooring', meta: { d: '10 colours · 7mm & 8mm', m: '10 colours' } },
+  { href: '/products', img: '/assets/about-cat-hybrid.webp', alt: 'Living room with a light grey hybrid floor and city views', title: 'Hybrid flooring', meta: { d: '6 colours · 7mm', m: '6 colours' } },
   { href: '/contact', img: '/assets/service-1.webp', alt: 'Sunlit lounge with wide engineered timber boards', title: 'Engineered timber', meta: ENQUIRE },
   { href: '/contact', img: '/assets/service-2.webp', alt: 'Dining room with a herringbone timber floor', title: 'Herringbone', meta: ENQUIRE },
   { href: '/contact', img: '/assets/service-3.webp', alt: 'Bedroom with warm wood-look laminate', title: 'Laminate', meta: ENQUIRE },

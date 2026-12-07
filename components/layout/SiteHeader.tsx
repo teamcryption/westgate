@@ -112,7 +112,7 @@ export function SiteHeader() {
             <div className="mega__intro-text">
               <span className="eyebrow">(Product Catalogue)</span>
               <p className="t-h3">Hybrid Flooring</p>
-              <p className="t-body-s c-secondary">{PRODUCT_COUNT} waterproof SPC hybrid floors with a 2mm IXPE acoustic underlay — in 7mm and 8mm.</p>
+              <p className="t-body-s c-secondary">{PRODUCT_COUNT} waterproof SPC hybrid floors with a 2mm IXPE acoustic underlay — all 7mm.</p>
             </div>
             <div className="mega__intro-actions">
               <Button href="/products" className="btn--block" onClick={() => setMega(false)}>View all products</Button>

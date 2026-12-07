@@ -4,7 +4,8 @@
  * cards and the sitemap all render from this list — add or edit a floor here only.
  */
 
-export type Thickness = 7 | 8;
+/** the range is 7mm only (5mm SPC + 2mm IXPE) */
+export type Thickness = 7;
 export type Tone = 'oak' | 'gum' | 'maple';
 
 export type ProductPhoto = {
@@ -114,7 +115,7 @@ export const PRODUCTS: Product[] = [
     },
     card: { image: '/assets/prod-summer-gum.webp', swatch: '/assets/mm-sw-summer-gum.webp', swatchMobile: '/assets/mm-sw-summer-gum.webp' },
     photos: gallery('summer-gum', 'Summer Gum', ['Jan Juc Open Kitchen', 'Blue Mountains Family Dining', 'Ivanhoe Family Lounge', 'Hawthorn Garden Study'], 'Kitchen Breakfast Bar'),
-    related: ['spotted-gum', 'brown-oak', 'honey-oak'], relatedHeading: RELATED_MORE,
+    related: ['maple', 'brown-oak', 'honey-oak'], relatedHeading: RELATED_MORE,
   },
   {
     slug: 'light-ash-oak', name: 'Light Ash Oak', code: 'YC004', thick: [7], tone: 'oak', order: 4,
@@ -140,54 +141,6 @@ export const PRODUCTS: Product[] = [
     photos: gallery('maple', 'Maple', ['Barwon Heads Main Bedroom', 'Brisbane Queenslander Dining', 'Kew Family Kitchen', 'Warrandyte Reading Lounge'], 'Family Dining Corner'),
     related: ['brown-oak', 'honey-oak', 'light-natural-oak'], relatedHeading: RELATED_WARM,
   },
-  {
-    slug: 'classic-oak', name: 'Classic Oak', code: '8021S-1', thick: [8, 7], tone: 'oak', order: 6,
-    construction: '6mm / 5mm SPC + 2mm IXPE',
-    tagline: 'Warm, natural oak',
-    about: {
-      heading: 'Classic oak character, built for everyday life.',
-      body: 'Classic Oak brings a warm, natural timber look to a straight-plank layout. Made from high-grade 100% virgin SPC, it is fully waterproof and highly resistant to scratches and heavy wear — with a soft, quiet feel underfoot thanks to the pre-attached IXPE acoustic underlay.',
-    },
-    card: { image: '/assets/catalogue-hero.webp', swatch: '/assets/sw-classic-oak.webp' },
-    photos: gallery('classic-oak', 'Classic Oak', ['Canberra Sunken Lounge', 'Adelaide Bungalow Kitchen', 'Ballarat Front Entry', 'Bendigo Study'], 'Home Study'),
-    related: ['brown-oak', 'honey-oak', 'light-natural-oak'], relatedHeading: RELATED_WARM,
-  },
-  {
-    slug: 'light-oak', name: 'Light Oak', code: '8066-1', thick: [8], tone: 'oak', order: 7,
-    construction: '6mm SPC + 2mm IXPE',
-    tagline: 'Fresh light oak',
-    about: {
-      heading: 'Fresh light oak for open-plan living.',
-      body: 'Light Oak is a fresh, versatile oak tone that opens up living areas and works beautifully in coastal and open-plan homes. Its thicker 8mm build feels solid underfoot, and the 100% virgin SPC core is fully waterproof.',
-    },
-    card: { image: '/assets/pdp-light-oak.webp', swatch: '/assets/pdp-sw-light-oak.webp' },
-    photos: gallery('light-oak', 'Light Oak', ['Mount Eliza Garden Room', 'Coburg Dining Room', 'Fremantle Loft Bedroom', 'Yarraville Front Hall'], 'Coastal Bedroom'),
-    related: ['brown-oak', 'honey-oak', 'light-natural-oak'], relatedHeading: RELATED_WARM,
-  },
-  {
-    slug: 'spotted-gum', name: 'Spotted Gum', code: '8020-10', thick: [8], tone: 'gum', order: 8,
-    construction: '6mm SPC + 2mm IXPE',
-    tagline: 'Classic Australian spotted gum',
-    about: {
-      heading: 'Australian spotted gum character.',
-      body: 'Spotted Gum brings the much-loved character of the Australian hardwood — rich colour variation and distinctive grain — in a waterproof, easy-care hybrid. The 8mm build feels solid underfoot and stands up to busy households.',
-    },
-    card: { image: '/assets/products/spotted-gum-01.webp', swatch: '/assets/sw-spotted-gum.webp' },
-    photos: gallery('spotted-gum', 'Spotted Gum', ['Torquay Open Living Room', 'Carlton Terrace Dining Room', 'Hobart Primary Bedroom', 'Fitzroy Music Room'], 'Reading Corner'),
-    related: ['summer-gum', 'brown-oak', 'honey-oak'], relatedHeading: RELATED_MORE,
-  },
-  {
-    slug: 'silver-oak', name: 'Silver Oak', code: '8063-1', thick: [8], tone: 'oak', order: 9,
-    construction: '6mm SPC + 2mm IXPE',
-    tagline: 'Cool, silvery oak',
-    about: {
-      heading: 'Cool silver oak for modern interiors.',
-      body: 'Silver Oak pairs a cool, silvery grey tone with natural oak grain for a crisp, modern look in apartments and contemporary homes. Its 8mm build and 100% virgin SPC core make it fully waterproof and highly resistant to wear.',
-    },
-    card: { image: '/assets/products/silver-oak-01.webp', swatch: '/assets/sw-silver-oak.webp' },
-    photos: gallery('silver-oak', 'Silver Oak', ['Docklands Apartment Living Room', 'Surry Hills Apartment Kitchen', 'Clifton Hill Upstairs Retreat', 'Newcastle Shared Study'], 'Apartment Lounge'),
-    related: ['brown-oak', 'honey-oak', 'light-natural-oak'], relatedHeading: RELATED_WARM,
-  },
 ];
 
 const BY_SLUG = new Map(PRODUCTS.map((p) => [p.slug, p]));
@@ -196,16 +149,16 @@ export const getRelated = (p: Product): Product[] =>
   p.related.map((s) => BY_SLUG.get(s)).filter((r): r is Product => Boolean(r));
 
 /* ---------- derived copy (thickness wording differs per context in the legacy pages) ---------- */
-/** "7mm", "8mm & 7mm" (gallery badge) */
+/** "7mm" (gallery badge) */
 export const thickBadge = (p: Product) => p.thick.map((t) => `${t}mm`).join(' & ');
-/** "7mm", "8mm or 7mm" (spec table, meta description) */
+/** "7mm" (spec table, meta description) */
 export const thickSpec = (p: Product) => p.thick.map((t) => `${t}mm`).join(' or ');
-/** "1500 × 230 × 8mm / 7mm" (product card) */
+/** "1500 × 230 × 7mm" (product card) */
 export const cardDims = (p: Product) => `${PLANK_DIMS} × ${p.thick.map((t) => `${t}mm`).join(' / ')}`;
-/** default thickness shown on the calculator card: "Sold by the box · 8mm" */
+/** default thickness shown on the calculator card: "Sold by the box · 7mm" */
 export const defaultThick = (p: Product) => `${p.thick[0]}mm`;
 
-const SPC: Record<Thickness, number> = { 7: 5, 8: 6 };
+const SPC: Record<Thickness, number> = { 7: 5 };
 /** second "About" bullet — the construction line */
 export const constructionBullet = (p: Product) =>
   p.thick.length === 1

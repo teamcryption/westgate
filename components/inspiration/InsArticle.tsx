@@ -29,7 +29,7 @@ export function InsArticle() {
           <span className="ins-m">The room gets morning sun through a wall of glass, so the brief was simple: keep it bright and keep it warm. <OakLink /> is pale enough to bounce light around, with enough honey in the grain to stop white cabinetry feeling cold.</span>
         </p>
         <p className="ins-p" data-reveal="" style={vars({ '--d': '.2s' })}>
-          <span className="ins-d">Because it is a 9mm SPC hybrid, every plank is 100% waterproof. A spill at the sink or a leaking dishwasher is a wipe-up, not a worry.</span>
+          <span className="ins-d">Because it is a 7mm SPC hybrid, every plank is 100% waterproof. A spill at the sink or a leaking dishwasher is a wipe-up, not a worry.</span>
           <span className="ins-m">Every plank is 100% waterproof, so a spill at the sink is a wipe-up, not a worry.</span>
         </p>
       </div>
@@ -47,7 +47,7 @@ export function InsArticle() {
 
       <div className="ins-section" id="zones">
         <Split as="h2" className="ins-h2" mode="words">One floor, two zones</Split>
-        <p className="ins-p ins-d" data-reveal="" style={vars({ '--d': '.15s' })}>Running the same plank from the kitchen into the living room makes the whole space feel bigger. The 1500 × 228 mm boards were laid lengthways towards the garden doors, which pulls your eye through the room.</p>
+        <p className="ins-p ins-d" data-reveal="" style={vars({ '--d': '.15s' })}>Running the same plank from the kitchen into the living room makes the whole space feel bigger. The 1500 × 230 mm boards were laid lengthways towards the garden doors, which pulls your eye through the room.</p>
         <p className="ins-p ins-d" data-reveal="" style={vars({ '--d': '.2s' })}>There are no thresholds or trims between the zones, just one continuous floor from the pantry to the couch.</p>
         <p className="ins-p ins-m" data-reveal="" style={vars({ '--d': '.15s' })}>Running the same plank from the kitchen into the living room makes the whole space feel bigger. Boards run lengthways towards the garden doors, with no thresholds or trims between zones.</p>
       </div>

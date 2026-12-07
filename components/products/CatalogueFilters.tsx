@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Catalogue toolbar: quick filter chips, the filter popover (thickness / tone), sort select
+ * Catalogue toolbar: quick filter chips, the filter popover (tone), sort select
  * and the grid / list toggle. Stateless — it reads the catalogue state and dispatches actions.
  */
 import { useEffect, useRef, useState, type Dispatch } from 'react';
@@ -13,28 +13,19 @@ import { SORT_OPTIONS, type CatalogueAction, type CatalogueState, type FilterKey
 
 type Chip = { key: FilterKey; value: string; label: string };
 
-const countThick = (t: number) => PRODUCTS.filter((p) => p.thick.some((x) => x === t)).length;
 const QUICK_CHIPS: Chip[] = [
-  { key: 'thick', value: '7', label: `7mm (${countThick(7)})` },
-  { key: 'thick', value: '8', label: `8mm (${countThick(8)})` },
   { key: 'tone', value: 'oak', label: 'Oak tones' },
   { key: 'tone', value: 'gum', label: 'Gum tones' },
+  { key: 'tone', value: 'maple', label: 'Maple' },
 ];
 const PANEL_GROUPS: Array<{ title: string; options: Chip[] }> = [
-  {
-    title: 'Thickness',
-    options: [
-      { key: 'thick', value: '', label: 'Any' },
-      { key: 'thick', value: '7', label: '7mm · 5mm SPC' },
-      { key: 'thick', value: '8', label: '8mm · 6mm SPC' },
-    ],
-  },
   {
     title: 'Tone',
     options: [
       { key: 'tone', value: '', label: 'Any' },
       { key: 'tone', value: 'oak', label: 'Oak tones' },
       { key: 'tone', value: 'gum', label: 'Gum tones' },
+      { key: 'tone', value: 'maple', label: 'Maple' },
     ],
   },
 ];
@@ -42,7 +33,7 @@ const PANEL_GROUPS: Array<{ title: string; options: Chip[] }> = [
 type CatalogueFiltersProps = {
   state: CatalogueState;
   dispatch: Dispatch<CatalogueAction>;
-  /** "10 products" — reflects the grid once it has been re-ordered */
+  /** "6 products" — reflects the grid once it has been re-ordered */
   countLabel: string;
 };
 
@@ -83,7 +74,7 @@ export function CatalogueFilters({ state, dispatch, countLabel }: CatalogueFilte
     };
   }, [panelOpen]);
 
-  const allOn = !state.thick && !state.tone;
+  const allOn = !state.tone;
   const sortLabel = SORT_OPTIONS.find((o) => o.value === state.sort)?.label;
 
   const filterButton = (className: string) => (

@@ -12,12 +12,9 @@ export const PRODUCT_OPTIONS = [
   'Summer Gum · 8067-1',
   'Light Ash Oak · YC004',
   'Maple · 8409',
-  'Classic Oak · 8021S-1',
-  'Spotted Gum · 8020-10',
-  'Silver Oak · 8063-1',
   'Not sure yet',
 ];
-export const PRODUCT_DEFAULT = 'Classic Oak · 8021S-1';
+export const PRODUCT_DEFAULT = 'Not sure yet';
 
 /** ?product=Light%20Natural%20Oak → "Light Natural Oak · 8020S-2" (case-insensitive prefix match) */
 export const matchProduct = (wanted: string) =>
