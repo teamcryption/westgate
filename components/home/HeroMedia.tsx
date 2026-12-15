@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@/components/providers/SiteProvider';
+import { HERO } from '@/lib/hero';
 import { clamp, prefersReducedMotion } from '@/lib/utils';
 
 /**
@@ -24,10 +25,12 @@ export function HeroMedia() {
   return (
     <div className="hero__media" data-hero-media="">
       <picture>
-        <source media="(max-width: 767px)" srcSet="/assets/hero-mobile.webp" />
+        <source media={HERO.mobile.media} srcSet={HERO.mobile.srcSet} sizes={HERO.mobile.sizes} />
         <img
           ref={img}
-          src="/assets/hero.webp"
+          srcSet={HERO.desktop.srcSet}
+          sizes={HERO.desktop.sizes}
+          src={HERO.fallback}
           alt="Light hybrid timber floor in a warm living space with a blush lounge chair"
           fetchPriority="high"
         />
