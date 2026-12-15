@@ -67,7 +67,7 @@ export const FAQS: FaqEntry[] = [
   },
   {
     q: 'Is 7mm hybrid thick enough?',
-    a: 'Yes. Every floor in our range is 7mm: a rigid 5mm waterproof SPC core with a pre-attached 2mm IXPE acoustic underlay. It is stable over large open-plan areas, quiet and comfortable underfoot, and suits almost every room and budget.',
+    a: 'Yes. Our 7mm floors have a rigid 5mm waterproof SPC core with a pre-attached 2mm IXPE acoustic underlay. They are stable over large open-plan areas, quiet and comfortable underfoot, and suit almost every room and budget. If you would like a thicker board, we also offer a 9mm range.',
   },
   {
     q: { d: 'Can hybrid flooring go in kitchens and bathrooms?', m: 'Can hybrid go in kitchens and bathrooms?' },
