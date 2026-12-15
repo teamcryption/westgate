@@ -11,8 +11,8 @@ import { SpecList } from '@/components/products/SpecList';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import {
-  AVAILABILITY, PRODUCTS, aboutBullets, defaultThick, getProduct, getRelated, productMeta, productSpecs,
-  productSubtitle, quoteHref, thickBadge,
+  PRODUCTS, aboutBullets, defaultThick, getProduct, getRelated, plankSize, productMeta, productSpecs,
+  productSubtitle, quoteHref, rangeFacts, thickBadge,
 } from '@/lib/products';
 import { productHref } from '@/lib/site';
 import { vars } from '@/lib/utils';
@@ -47,6 +47,7 @@ export default async function ProductPage({ params }: PageProps) {
   const p = getProduct(slug);
   if (!p) notFound();
   const badge = thickBadge(p);
+  const { box, availability } = rangeFacts(p);
 
   return (
     <main>
@@ -72,7 +73,7 @@ export default async function ProductPage({ params }: PageProps) {
                 <p className="pdp-title__sub" data-reveal data-hero-reveal style={vars({ '--d': '.35s' })}>{productSubtitle(p)}</p>
               </div>
 
-              <BoxCalculator thickness={defaultThick(p)} availability={AVAILABILITY}>
+              <BoxCalculator thickness={defaultThick(p)} plankSize={plankSize(p)} box={box} availability={availability}>
                 <Button href={quoteHref(p)} className="btn--block pdp-add">Add to quote request</Button>
               </BoxCalculator>
 

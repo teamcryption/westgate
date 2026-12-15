@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { prefersReducedMotion, vars } from '@/lib/utils';
-import { BOX, PLANK_SIZE, WASTAGE } from '@/lib/products';
+import { WASTAGE, type RangeFacts } from '@/lib/products';
 import { useCalculator } from './CalculatorContext';
 import { boxesFor, toNum } from './calc';
 
@@ -29,12 +29,15 @@ function BumpValue({ value }: { value: string }) {
 type BoxCalculatorProps = {
   /** "7mm" — shown under the card title */
   thickness: string;
-  availability: { desktop: string; mobile: string };
+  /** "1500 × 230 mm" */
+  plankSize: string;
+  box: RangeFacts['box'];
+  availability: RangeFacts['availability'];
   /** the "Add to quote request" button */
   children: ReactNode;
 };
 
-export function BoxCalculator({ thickness, availability, children }: BoxCalculatorProps) {
+export function BoxCalculator({ thickness, plankSize, box, availability, children }: BoxCalculatorProps) {
   const { area, setArea, openModal, openerRef, inputWrapRef } = useCalculator();
   const [open, setOpen] = useState(true);
   const [wastage, setWastage] = useState(true);
@@ -42,7 +45,7 @@ export function BoxCalculator({ thickness, availability, children }: BoxCalculat
 
   useEffect(() => { cardRef.current?.classList.toggle('is-open', open); }, [open]);
 
-  const out = boxesFor(toNum(area), { boxM2: BOX.m2, planksPerBox: BOX.planks, wastage: wastage ? WASTAGE : 0 });
+  const out = boxesFor(toNum(area), { boxM2: box.m2, planksPerBox: box.planks, wastage: wastage ? WASTAGE : 0 });
 
   return (
     <div ref={cardRef} className="pdp-calc-card is-open" data-calc-card data-reveal="up-md" data-hero-reveal style={vars({ '--d': '.45s' })}>
@@ -53,8 +56,8 @@ export function BoxCalculator({ thickness, availability, children }: BoxCalculat
       </button>
       <div className="pdp-calc-card__body" id="calcBody"><div>
         <div className="pdp-boxinfo">
-          <div><p>Plank size</p><p>{PLANK_SIZE}</p></div>
-          <div><p>Per box</p><p><span className="only-d">{BOX.planks} planks · {BOX.m2} m²</span><span className="only-m">{BOX.planks} · {BOX.m2} m²</span></p></div>
+          <div><p>Plank size</p><p>{plankSize}</p></div>
+          <div><p>Per box</p><p><span className="only-d">{box.planks} planks · {box.m2} m²</span><span className="only-m">{box.planks} · {box.m2} m²</span></p></div>
         </div>
         <div className="pdp-area">
           <p className="pdp-avail"><img src="/assets/pdp-dot.svg" alt="" /><span className="only-d">{availability.desktop}</span><span className="only-m">{availability.mobile}</span></p>

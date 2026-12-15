@@ -1,4 +1,5 @@
 // Select options for the contact quote form.
+import { PRODUCTS } from '@/lib/products';
 
 export const ROLE_OPTIONS = ['Homeowner', 'Builder', 'Renovator', 'Installer / trade', 'Architect or designer'];
 
@@ -6,12 +7,7 @@ export const SERVICE_OPTIONS = ['Supply only', 'Supply & installation', 'Trade s
 export const SERVICE_DEFAULT = 'Supply & installation';
 
 export const PRODUCT_OPTIONS = [
-  'Brown Oak · 8001-36',
-  'Honey Oak · 8006-8',
-  'Light Natural Oak · 8020S-2',
-  'Summer Gum · 8067-1',
-  'Light Ash Oak · YC004',
-  'Maple · 8409',
+  ...PRODUCTS.map((p) => `${p.name} · ${p.code}`),
   'Not sure yet',
 ];
 export const PRODUCT_DEFAULT = 'Not sure yet';

@@ -112,16 +112,16 @@ export function SiteHeader() {
             <div className="mega__intro-text">
               <span className="eyebrow">(Product Catalogue)</span>
               <p className="t-h3">Hybrid Flooring</p>
-              <p className="t-body-s c-secondary">{PRODUCT_COUNT} waterproof SPC hybrid floors with a 2mm IXPE acoustic underlay — all 7mm.</p>
+              <p className="t-body-s c-secondary">{PRODUCT_COUNT} waterproof SPC hybrid floors with a 2mm IXPE acoustic underlay — in 7mm and 9mm.</p>
             </div>
             <div className="mega__intro-actions">
               <Button href="/products" className="btn--block" onClick={() => setMega(false)}>View all products</Button>
               <Button href="/contact" className="btn--outline btn--block" icon={null} onClick={() => setMega(false)}>Request samples</Button>
             </div>
           </div>
-          <div className="mega__grid">
+          <div className="mega__grid" data-lenis-prevent="">
             {MENU_PRODUCTS.map((p, i) => (
-              <Link key={p.slug} className="mega-card" style={vars({ '--i': i })} href={productHref(p.slug)} onClick={() => setMega(false)}>
+              <Link key={p.slug} className="mega-card" style={vars({ '--i': Math.min(i, 11) })} href={productHref(p.slug)} onClick={() => setMega(false)}>
                 <div className="mega-card__img">
                   <img src={megaWarm ? `/assets/mega/prod-${p.slug}.webp` : undefined} alt={p.megaAlt} />
                   <img className="mega-card__sw" src={megaWarm ? `/assets/prod-sw-${p.slug}.webp` : undefined} alt="" />

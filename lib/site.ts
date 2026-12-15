@@ -40,6 +40,8 @@ export const MENU_PRODUCTS: MenuProduct[] = [
   { slug: 'summer-gum', name: 'Summer Gum', code: '8067-1', thickness: '7mm', megaAlt: 'Summer Gum hybrid floor' },
   { slug: 'light-ash-oak', name: 'Light Ash Oak', code: 'YC004', thickness: '7mm', megaAlt: 'Light Ash Oak hybrid floor' },
   { slug: 'maple', name: 'Maple', code: '8409', thickness: '7mm', megaAlt: 'Maple hybrid floor' },
+  // every 9mm floor follows the six above
+  ...PRODUCTS.filter((p) => p.thick[0] === 9).map((p) => ({ slug: p.slug, name: p.name, code: p.code, thickness: '9mm', megaAlt: `${p.name} hybrid floor in a living room` })),
 ];
 export const PRODUCT_COUNT = PRODUCTS.length;
 

@@ -211,7 +211,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .mega__intro-text { display: flex; flex-direction: column; gap: 12px; }
 .mega__intro-actions { display: flex; flex-direction: column; gap: 8px; }
-.mega__grid { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-content: start; }
+.mega__grid {
+  flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 12px; align-content: start;
+  /* the whole range is listed here, so the cards scroll inside the dropdown */
+  max-height: min(640px, calc(100vh - 2 * var(--frame) - 140px)); overflow-y: auto; overscroll-behavior: contain;
+  padding-right: 12px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+}
 .mega-card {
   display: flex; flex-direction: column; background: var(--bg-elevated); border: 1px solid var(--border-default);
   border-radius: var(--r-lg); overflow: hidden; opacity: 0; transform: translateY(16px);

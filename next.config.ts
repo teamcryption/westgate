@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 import { PRODUCTS } from './lib/products';
 
 const PRODUCT_SLUGS = PRODUCTS.map((p) => p.slug);
-// floors no longer sold (range is the six 7mm floors) — their old pages go to the catalogue
+// floors no longer sold (the 8mm range) — their old pages go to the catalogue
 const REMOVED_SLUGS = ['classic-oak', 'light-oak', 'silver-oak', 'spotted-gum'];
 const PAGES = ['about', 'services', 'products', 'inspiration', 'contact'];
 
